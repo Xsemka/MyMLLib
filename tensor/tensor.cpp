@@ -1,4 +1,5 @@
 #pragma GCC optimize("O3")
+// #pragma once
 
 #include <algorithm>
 #include <cstddef>
@@ -346,29 +347,6 @@ tensor<T_type> tensor<T_type>::dot(tensor<Other_type>& inp_tensor) {
 }
 
 template<typename T_type>
-tensor<T_type> tensor<T_type>::operator[](int index) {
-    index = (index % dims[0] + dims[0]) % dims[0];
-
-    std::vector<int> out_dims {dims};
-
-    if(size(out_dims) != 1) {
-        out_dims.erase(out_dims.begin());
-    }
-    else {
-        out_dims[0] = 1;
-    }
-
-    std::vector<int> out_strides {strides};
-    if(size(out_strides) != 1) {
-        out_strides.erase(out_strides.begin());
-    }
-
-    size_t out_offset = offset + index * strides[0];
-    
-    return tensor<T_type> (out_dims, flat_tensor, flat_tensor_ptr, out_strides, out_offset);
-}
-
-template<typename T_type>
 tensor<T_type> tensor<T_type>::operator[](std::optional<int> start, std::optional<int> finish, std::optional<int> step) {
     int final_step = step.value_or(1);
     int final_start = 0;
@@ -397,6 +375,30 @@ tensor<T_type> tensor<T_type>::operator[](std::optional<int> start, std::optiona
     
     size_t out_offset = offset + final_start * strides[0];
 
+    return tensor<T_type> (out_dims, flat_tensor, flat_tensor_ptr, out_strides, out_offset);
+}
+
+
+template<typename T_type>
+tensor<T_type> tensor<T_type>::operator[](int index) {
+    index = (index % dims[0] + dims[0]) % dims[0];
+
+    std::vector<int> out_dims {dims};
+
+    if(size(out_dims) != 1) {
+        out_dims.erase(out_dims.begin());
+    }
+    else {
+        out_dims[0] = 1;
+    }
+
+    std::vector<int> out_strides {strides};
+    if(size(out_strides) != 1) {
+        out_strides.erase(out_strides.begin());
+    }
+
+    size_t out_offset = offset + index * strides[0];
+    
     return tensor<T_type> (out_dims, flat_tensor, flat_tensor_ptr, out_strides, out_offset);
 }
 
@@ -501,14 +503,13 @@ T_type* tensor<T_type>::get_ptr(size_t index) {
     return flat_tensor_ptr += offset + index;
 }
 
-
-
 int main(){
     std::array<float, 4> inp {1, 2, 3, 4};
-    std::array<std::array<float, 5>, 4> w {{{1, 2, 3, 4, 5}, {1, 2, 3, 4, 5}, {1, 2, 3, 4, 5}, {1, 2, 3, 4, 5}}};
     tensor<float> inp_t {inp};
-    tensor<float> w_t {w};
 
-    tensor<float> res = inp_t.dot(w_t);
-    for(float i: res.flat_tensor){std::cout<<i<<std::endl;}
+    tensor<float> res = inp[0];
+    for(float i: res.flat_tensor){std::cout<<i<<" ";}
+    std::cout<<std::endl;
+    for(float i: res.dims){std::cout<<i<<" ";}
+    return 0;
 }
